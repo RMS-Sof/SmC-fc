@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Computing & Edge AI Flashcards</title>
+    <style>
+        :root {
+            --primary-bg: #0d1117; /* Deep Slate/Black */
+            --card-bg: #161b22;    /* Elevated Dark */
+            --text-color: #c9d1d9; /* Soft White */
+            --accent-color: #00e5ff; /* Cyber Cyan */
+            --accent-hover: #00b8cc;
+            --tag-bg: #1f2937;
+            --tag-text: #58a6ff;
+            --border-color: #30363d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 5px;
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 span {
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        .counter {
+            font-size: 1rem;
+            margin-bottom: 30px;
+            color: #8b949e;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        /* Flashcard Container and 3D Flip Mechanics */
+        .flashcard-container {
+            width: 100%;
+            max-width: 650px;
+            height: 380px;
+            perspective: 1500px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            border-radius: 4px; /* Sharp corners for tech feel */
+        }
+
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            box-sizing: border-box;
+            background-color: var(--card-bg);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        /* Cyberpunk glow effect on front card */
+        .card-front {
+            border-top: 3px solid var(--accent-color);
+        }
+
+        .card-front #term {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            font-size: 1.15rem;
+            line-height: 1.6;
+            overflow-y: auto;
+            text-align: justify;
+            border-bottom: 3px solid var(--tag-text);
+        }
+
+        .tag {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--tag-bg);
+            padding: 5px 12px;
+            border-radius: 2px;
+            font-size: 0.75rem;
+            color: var(--tag-text);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-family: 'Courier New', Courier, monospace;
+            border-left: 2px solid var(--tag-text);
+        }
+
+        /* Navigation Controls */
+        .controls {
+            display: flex;
+            gap: 20px;
+        }
+
+        button {
+            padding: 10px 25px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 1px solid var(--accent-color);
+            border-radius: 2px;
+            background-color: transparent;
+            color: var(--accent-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: rgba(0, 229, 255, 0.1);
+            box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        button:disabled {
+            border-color: var(--border-color);
+            color: #484f58;
+            cursor: not-allowed;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        .hint {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #8b949e;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Scrollbar styling for cyber theme */
+        .card-back::-webkit-scrollbar {
+            width: 4px;
+        }
+        .card-back::-webkit-scrollbar-track {
+            background: var(--card-bg);
+        }
+        .card-back::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>SMART <span>COMPUTING</span></h1>
+    <div class="counter" id="counter">NODE [01/30] ONLINE</div>
+
+    <div class="flashcard-container" onclick="flipCard()">
+        <div class="flashcard" id="flashcard">
+            <div class="card-face card-front">
+                <span class="tag" id="tag-front">Category</span>
+                <div id="term">Term</div>
+            </div>
+            <div class="card-face card-back">
+                <span class="tag" id="tag-back">Definition</span>
+                <div id="definition">Definition goes here.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="prevCard()">&#9664; PREV</button>
+        <button id="nextBtn" onclick="nextCard()">NEXT &#9654;</button>
+    </div>
+    <div class="hint">Initialize interaction to view internal state.</div>
+
+    <script>
+        // The 30 Smart Computing & Edge AI Concepts Dataset
+        const deck = [
+            { term: "Ubiquitous Computing", definition: "A paradigm where computing recedes into the background of the human environment, characterized by the seamless, invisible integration of processing power into everyday objects.", category: "Paradigms" },
+            { term: "Context-Awareness", definition: "The capability of a system to discover and autonomously react to changes in the environment, such as location, user identity, or physical state.", category: "Paradigms" },
+            { term: "Ambient Intelligence (AmI)", definition: "Environments sensitive and responsive to the presence of people, combining ubiquitous computing with machine learning to anticipate human needs.", category: "Paradigms" },
+            { term: "Autonomic Computing", definition: "Systems engineered to self-manage (self-configure, self-heal, self-optimize) utilizing a MAPE-K control loop, mimicking biological nervous systems.", category: "Paradigms" },
+            { term: "Cyber-Physical Systems (CPS)", definition: "Engineered systems built from the seamless integration of computational algorithms and physical components via tightly coupled, real-time feedback loops.", category: "Architecture" },
+            { term: "Edge Computing", definition: "A distributed paradigm bringing computation and storage strictly closer to the data sources, reducing latency and conserving core network bandwidth.", category: "Architecture" },
+            { term: "Fog Computing", definition: "An architecture extending cloud computing to the edge of an enterprise's network, establishing a strict hierarchical distribution of compute and networking.", category: "Architecture" },
+            { term: "Cloudlets", definition: "Mobility-enhanced small-scale cloud datacenters located at the edge of the internet, serving as localized, low-latency offloading targets for mobile apps.", category: "Architecture" },
+            { term: "Multi-Access Edge Computing (MEC)", definition: "An ETSI-defined network architecture that enables cloud computing capabilities and an IT service environment directly at the edge of the cellular network.", category: "Architecture" },
+            { term: "Computation Offloading", definition: "The algorithmic decision process of migrating intensive tasks from constrained edge devices to richer fog nodes, balancing latency against energy consumption.", category: "Architecture" },
+            { term: "TinyML", definition: "The deployment of machine learning models on microcontrollers operating under extreme power constraints (milliwatts), enabling strictly localized on-device analytics.", category: "Edge AI" },
+            { term: "Split Computing", definition: "Partitioning a deep neural network into head and tail sections. The edge computes early layers and transmits highly compressed feature maps to the cloud.", category: "Edge AI" },
+            { term: "Edge LLM Inference", definition: "Optimizing autoregressive model generation for local deployment, overcoming strict bottlenecks in memory bandwidth (SRAM vs. DRAM reads) on constrained hardware.", category: "Edge AI" },
+            { term: "Speculative Decoding", definition: "An inference optimization where a faster 'draft' model predicts multiple tokens, which a larger 'target' LLM verifies in parallel, accelerating generation.", category: "Edge AI" },
+            { term: "Cross-Device Federated Learning", definition: "A decentralized training paradigm where edge devices compute local model updates using private data, centrally aggregating only gradients to preserve privacy.", category: "Edge AI" },
+            { term: "Knowledge Distillation", definition: "A model compression technique training a lightweight 'student' model to mathematically replicate the soft probability distributions of a massive 'teacher' model.", category: "Edge AI" },
+            { term: "Neuromorphic Engineering", definition: "Hardware/software design utilizing Spiking Neural Networks (SNNs) to optimize for asynchronous, event-driven computing with near-zero idle power consumption.", category: "Hardware" },
+            { term: "MQTT", definition: "Message Queuing Telemetry Transport. A lightweight, publish-subscribe network protocol strictly designed for constrained devices and high-latency networks.", category: "Protocols" },
+            { term: "CoAP", definition: "Constrained Application Protocol. A specialized web transfer protocol utilizing UDP, translating the RESTful HTTP architecture into a footprint suitable for IoT nodes.", category: "Protocols" },
+            { term: "6LoWPAN", definition: "An adaptation layer allowing IPv6 packets to be transmitted over low-power wireless personal area networks, enabling end-to-end IP addressability for micro-sensors.", category: "Protocols" },
+            { term: "Semantic Web of Things", definition: "Integrating IoT with semantic web technologies (RDF, OWL), utilizing mathematical ontologies to allow machines to independently discover and interpret data.", category: "Protocols" },
+            { term: "Digital Twin", definition: "A dynamic, high-fidelity virtual representation of a physical asset, continuously synchronized via real-time IoT telemetry for simulation and diagnostics.", category: "Autonomous Systems" },
+            { term: "Multi-Agent Systems (MAS)", definition: "A decentralized computerized system composed of multiple interacting intelligent agents capable of solving problems impossible for a monolithic system.", category: "Autonomous Systems" },
+            { term: "Swarm Intelligence", definition: "The collective behavior of decentralized, self-organized systems utilizing simple localized rules to produce complex, emergent global intelligence.", category: "Autonomous Systems" },
+            { term: "Edge Reinforcement Learning", definition: "Deploying Markov Decision Processes on edge nodes, allowing autonomous systems (like drones) to learn continuous-control policies via environmental interaction.", category: "Autonomous Systems" },
+            { term: "Trusted Execution Environment", definition: "A secure area of a main processor (e.g., ARM TrustZone) guaranteeing that code and data loaded inside are cryptographically protected regarding confidentiality.", category: "Security" },
+            { term: "Hardware Security Module (HSM)", definition: "A physical computing device that safeguards digital keys and performs critical crypto-processing for smart devices to strictly prevent physical tampering.", category: "Security" },
+            { term: "Differential Privacy", definition: "A mathematical privacy definition ensuring the inclusion or exclusion of a single individual's data in a dataset does not significantly change any query outcome.", category: "Security" },
+            { term: "Blockchain for IoT", definition: "Utilizing distributed ledger technology to create zero-trust, decentralized consensus networks, eliminating single points of failure in edge identity management.", category: "Security" },
+            { term: "Homomorphic Encryption", definition: "A cryptographic system enabling mathematical computation directly on encrypted ciphertext, allowing edge devices to offload processing without exposing plaintext.", category: "Security" }
+        ];
+
+        let currentIndex = 0;
+        const flashcardElement = document.getElementById('flashcard');
+        const termElement = document.getElementById('term');
+        const defElement = document.getElementById('definition');
+        const tagFrontElement = document.getElementById('tag-front');
+        const counterElement = document.getElementById('counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function loadCard(index) {
+            if (flashcardElement.classList.contains('is-flipped')) {
+                flashcardElement.classList.remove('is-flipped');
+                setTimeout(() => updateCardContent(index), 300);
+            } else {
+                updateCardContent(index);
+            }
+        }
+
+        function updateCardContent(index) {
+            const card = deck[index];
+            termElement.textContent = card.term;
+            defElement.textContent = card.definition;
+            tagFrontElement.textContent = card.category;
+            
+            // Format counter for cyber theme
+            const displayIndex = (index + 1).toString().padStart(2, '0');
+            counterElement.textContent = `NODE [${displayIndex}/30] ONLINE`;
+            
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === deck.length - 1;
+        }
+
+        function flipCard() {
+            flashcardElement.classList.toggle('is-flipped');
+        }
+
+        function nextCard() {
+            if (currentIndex < deck.length - 1) {
+                currentIndex++;
+                loadCard(currentIndex);
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadCard(currentIndex);
+            }
+        }
+
+        // Initialize first card
+        loadCard(currentIndex);
+    </script>
+</body>
+</html>
